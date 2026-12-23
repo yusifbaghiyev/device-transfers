@@ -1,0 +1,65 @@
+# Send these from top to bottom against a fresh database.
+# The X-User header says who is acting. The sample host believes it as it is.
+
+@host = http://localhost:5000
+
+### Two departments
+POST {{host}}/api/departments
+Content-Type: application/json
+
+{ "name": "Anbar" }
+
+###
+POST {{host}}/api/departments
+Content-Type: application/json
+
+{ "name": "Mühasibatlıq" }
+
+### A laptop with inventory code 1042, in the first department. This writes the first entry of its history
+POST {{host}}/api/products/1042
+Content-Type: application/json
+X-User: samir
+
+{ "model": "Latitude 5440", "vendor": "Dell", "categoryName": "Noutbuk", "departmentId": 1, "worker": "Vüsal" }
+
+### A transfer to the second department. It is pending, and the laptop has not moved
+POST {{host}}/api/transfers
+Content-Type: application/json
+X-User: samir
+
+{ "productId": 1, "toDepartmentId": 2, "toWorker": "Sevda", "notes": "with the charger" }
+
+### A second transfer of the same laptop is refused
+POST {{host}}/api/transfers
+Content-Type: application/json
+X-User: samir
+
+{ "productId": 1, "toDepartmentId": 2 }
+
+### Only the notes are sent, so only the notes change
+PUT {{host}}/api/transfers/2
+Content-Type: application/json
+X-User: samir
+
+{ "notes": "without the charger" }
+
+### Completing moves the laptop. Sent a second time it is refused
+PUT {{host}}/api/transfers/2/complete
+X-User: zaur
+
+### The history of the laptop, newest first
+GET {{host}}/api/transfers/product/1
+
+### The list, searched without the Azerbaijani letters
+GET {{host}}/api/transfers?search=muhasibatliq latitude&pageSize=10
+
+### An edit of the laptop is one more entry, with what changed in its notes
+PUT {{host}}/api/products/1
+Content-Type: application/json
+X-User: samir
+
+{ "model": "Latitude 5450", "vendor": "Dell", "categoryName": "Noutbuk", "departmentId": 2, "worker": "Sevda" }
+
+### Removing it writes the last entry. The history stays
+DELETE {{host}}/api/products/1
+X-User: samir

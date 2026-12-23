@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DeviceTransfers/DeviceTransfers.csproj" />
+    <Project Path="src/DeviceTransfers.Api/DeviceTransfers.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DeviceTransfers.Tests/DeviceTransfers.Tests.csproj" />
+  </Folder>
+</Solution>
